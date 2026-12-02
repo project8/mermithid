@@ -7,7 +7,7 @@ energy due to detector resolution, electronics noise, and signal processing
 uncertainties.
 
 Author: S. M. Lee
-Date: March 7, 2026
+Date: December 02, 2026
 """
 
 from __future__ import absolute_import
@@ -174,7 +174,7 @@ class EnergyError:
                 f"{self.name}: Failed to load energy error map from {path}: {e}"
             )
 
-    def _find_nearest_bin(
+    def _find_bin_inside(
         self,
         ke_start: np.ndarray,
         theta_center: np.ndarray,
@@ -182,8 +182,8 @@ class EnergyError:
         phi_start: np.ndarray,
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """
-        Find nearest bin indices for given event parameters in 4D phase space.
-        Uses nearest-neighbor lookup without interpolation.
+        Find bin indices for given event parameters in 4D phase space.
+        Uses bin edges to determine which bin the event falls into.
 
         Parameters:
             ke_start: True kinetic energy values (eV), shape (N,)
@@ -193,22 +193,22 @@ class EnergyError:
 
         Returns:
             Tuple of (ke_start_idx, theta_center_idx, r_idx, phi_idx), each shape (N,)
-            Bin indices for nearest neighbor in 4D phase space
+            Bin indices for the bin that contains the event in 4D phase space
         """
         n_events = len(ke_start)
         
-        # Find nearest bin for each dimension
-        ke_start_idx = np.searchsorted(self.ke_start_centers, ke_start)
-        ke_start_idx = np.clip(ke_start_idx, 0, len(self.ke_start_centers) - 1)
+        # Find bin for each dimension using bin edges
+        ke_start_idx = np.searchsorted(self.ke_start_edges, ke_start) - 1
+        ke_start_idx = np.clip(ke_start_idx, 0, len(self.ke_start_edges) - 2)
         
-        theta_center_idx = np.searchsorted(self.theta_center_centers, theta_center)
-        theta_center_idx = np.clip(theta_center_idx, 0, len(self.theta_center_centers) - 1)
+        theta_center_idx = np.searchsorted(self.theta_center_edges, theta_center) - 1
+        theta_center_idx = np.clip(theta_center_idx, 0, len(self.theta_center_edges) - 2)
         
-        r_idx = np.searchsorted(self.r_centers, r_start)
-        r_idx = np.clip(r_idx, 0, len(self.r_centers) - 1)
+        r_idx = np.searchsorted(self.r_edges, r_start) - 1
+        r_idx = np.clip(r_idx, 0, len(self.r_edges) - 2)
         
-        phi_idx = np.searchsorted(self.phi_centers, phi_start)
-        phi_idx = np.clip(phi_idx, 0, len(self.phi_centers) - 1)
+        phi_idx = np.searchsorted(self.phi_edges, phi_start) - 1
+        phi_idx = np.clip(phi_idx, 0, len(self.phi_edges) - 2)
         
         return ke_start_idx, theta_center_idx, r_idx, phi_idx
 
@@ -311,7 +311,7 @@ class EnergyError:
         n_events = len(ke_start)
         
         # Find nearest bins in 4D phase space
-        ke_start_idx, theta_center_idx, r_idx, phi_idx = self._find_nearest_bin(
+        ke_start_idx, theta_center_idx, r_idx, phi_idx = self._find_bin_inside(
             ke_start, theta_center, r_start, phi_start
         )
         

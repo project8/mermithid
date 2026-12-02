@@ -8,7 +8,7 @@ quick command: python3 DataGenerator4D_test.py --quick
 
 Author: S. M. Lee
 First Date: August 26, 2025
-Last Date: September 09, 2026
+Last Date: December 02, 2026
 """
 
 import unittest
@@ -51,7 +51,7 @@ class DataGenerator4DTest(unittest.TestCase):
             # Spatial model configurations
             "spatial_binned_mode": True,
             "spatial_model": "uniform_cylinder",
-            "uniform_cylinder_radius": 0.06,  # (m)
+            "uniform_cylinder_radius": 0.006,  # (m)
             # Cavity field configurations
             "cavity_field_option": "numeric",
             # "cavity_field_map_path": "./DataGenerator4D_helpers/cavity_field_map/box.npz",
